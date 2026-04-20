@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>मराठी बनावट बातमी शोधक</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #13131a;
+      --border: #2a2a3a;
+      --accent: #ff4d4d;
+      --green: #00e676;
+      --text: #e8e8f0;
+      --muted: #666688;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Animated Background ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(255,77,77,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(0,100,255,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    header {
+      width: 100%;
+      padding: 28px 40px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo { font-size: 2rem; }
+
+    .header-text h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header-text p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      margin-left: auto;
+      background: rgba(255,77,77,0.15);
+      border: 1px solid rgba(255,77,77,0.3);
+      color: var(--accent);
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 720px;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    textarea {
+      width: 100%;
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Tiro Devanagari Marathi', serif;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      padding: 16px;
+      resize: vertical;
+      min-height: 140px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    textarea:focus { border-color: rgba(255,77,77,0.5); }
+    textarea::placeholder { color: #44445a; }
+
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff4d4d, #ff2020);
+      color: white;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,77,77,0.3); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Result card ── */
+    #result-card { display: none; }
+
+    .verdict {
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 18px 22px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .verdict.fake  { background: rgba(255,77,77,0.12); border: 1px solid rgba(255,77,77,0.3); color: #ff6b6b; }
+    .verdict.real  { background: rgba(0,230,118,0.1);  border: 1px solid rgba(0,230,118,0.25); color: #00e676; }
+    .verdict.unsure{ background: rgba(255,200,0,0.1);  border: 1px solid rgba(255,200,0,0.25); color: #ffcc00; }
+
+    .alerts-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .alert-item {
+      background: rgba(255,160,0,0.08);
+      border-left: 3px solid #ffaa00;
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: #ffcc77;
+    }
+
+    .no-alert {
+      color: var(--green);
+      font-size: 0.92rem;
+      padding: 10px 0;
+    }
+
+    .confidence-bar-wrap {
+      margin-top: 18px;
+    }
+
+    .conf-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .bar-bg {
+      height: 8px;
+      background: #1e1e2e;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.8s cubic-bezier(.4,0,.2,1);
+      background: linear-gradient(90deg, #ff4d4d, #ff9900);
+    }
+
+    /* ── Loader ── */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── How it works ── */
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .step {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.85rem;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .step-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .step-text strong { display: block; margin-bottom: 3px; font-size: 0.9rem; }
+    .step-text span { color: var(--muted); }
+
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+
+    @media (max-width: 480px) {
+      .steps { grid-template-columns: 1fr; }
+      header { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🔍</div>
+  <div class="header-text">
+    <h1>मराठी बनावट बातमी शोधक</h1>
+    <p>Marathi Fake News Detector — Powered by AI</p>
+  </div>
+  <span class="badge">AI ✦ ML</span>
+</header>
+
+<main>
+
+  <!-- Input Card -->
+  <div class="card">
+    <label>बातमी किंवा मजकूर टाका</label>
+    <textarea id="newsInput" placeholder="येथे मराठी बातमी लिहा किंवा पेस्ट करा...&#10;&#10;उदा: पुण्यात उद्या सर्व शाळा बंद राहणार आहेत..."></textarea>
+    <button class="btn" id="detectBtn" onclick="analyze()">
+      <span id="btn-label">तपासा — Detect Fake News</span>
+    </button>
+  </div>
+
+  <!-- Result Card -->
+  <div class="card" id="result-card">
+    <div id="verdict" class="verdict"></div>
+
+    <div class="alerts-title">🔎 सावधानता अहवाल</div>
+    <div id="alerts-list"></div>
+
+    <div class="confidence-bar-wrap">
+      <div class="conf-label">
+        <span>विश्वासार्हता स्कोर</span>
+        <span id="conf-pct">—</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="conf-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- How It Works -->
+  <div class="card">
+    <label>हे कसे काम करते?</label>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">🧠</div>
+        <div class="step-text">
+          <strong>ML मॉडेल</strong>
+          <span>MuRIL Transformer मराठी भाषा समजतो</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔢</div>
+        <div class="step-text">
+          <strong>अवास्तव संख्या</strong>
+          <span>खूप मोठ्या संख्या किंवा खोट्या तारखा शोधतो</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">⚠️</div>
+        <div class="step-text">
+          <strong>संशयास्पद वाक्ये</strong>
+          <span>"सगळ्यांनी शेअर करा" सारखे शब्द पकडतो</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🚨</div>
+        <div class="step-text">
+          <strong>तात्काळ इशारा</strong>
+          <span>बनावट असल्यास लगेच सूचना देतो</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Built with 🤗 Hugging Face + GitHub Pages &nbsp;|&nbsp; मराठी AI प्रकल्प
+</footer>
+
+<script>
+  // ── Replace this with your Hugging Face Space URL ──────────
+  const HF_API = "https://YOUR_HF_USERNAME-marathi-fake-news-api.hf.space/run/predict";
+  // ────────────────────────────────────────────────────────────
+
+  // Local feature detection (runs in browser too)
+  function detectLocalFeatures(text) {
+    const alerts = [];
+
+    // Unrealistic numbers
+    const nums = text.match(/\d+/g) || [];
+    nums.forEach(n => {
+      if (parseInt(n) > 999999999)
+        alerts.push(`⚠️ अवास्तव संख्या आढळली: ${n}`);
+    });
+
+    // Future years
+    const years = text.match(/20\d{2}/g) || [];
+    const thisYear = new Date().getFullYear();
+    years.forEach(yr => {
+      if (parseInt(yr) > thisYear + 1)
+        alerts.push(`⚠️ भविष्यातील तारीख: ${yr}`);
+    });
+
+    // Suspicious phrases
+    const badWords = [
+      "सगळ्यांनी शेअर करा", "मीडिया सांगणार नाही",
+      "सरकार लपवत आहे", "100% खरे", "ब्रेकिंग न्यूज",
+      "तातडीने शेअर", "नक्की सत्य"
+    ];
+    badWords.forEach(w => {
+      if (text.includes(w))
+        alerts.push(`⚠️ संशयास्पद वाक्यांश: "${w}"`);
+    });
+
+    // Excessive caps
+    const capsRatio = (text.match(/[A-Z]/g) || []).length / text.length;
+    if (capsRatio > 0.35)
+      alerts.push("⚠️ अत्यधिक कॅपिटल अक्षरे वापरली आहेत");
+
+    return alerts;
+  }
+
+  async function analyze() {
+    const text = document.getElementById("newsInput").value.trim();
+    if (!text || text.length < 10) {
+      alert("कृपया किमान एक पूर्ण वाक्य टाका.");
+      return;
+    }
+
+    // Show loading
+    const btn = document.getElementById("detectBtn");
+    document.getElementById("btn-label").innerHTML = '<div class="spinner"></div> तपासत आहे...';
+    btn.disabled = true;
+
+    // Local alerts
+    const localAlerts = detectLocalFeatures(text);
+
+    let isFake = localAlerts.length >= 2;
+    let confidence = 0.5;
+
+    try {
+      // Call Hugging Face Gradio API
+      const res = await fetch(HF_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: [text] })
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        const verdict  = json.data[0] || "";
+        const alertTxt = json.data[1] || "";
+
+        isFake     = verdict.includes("बनावट");
+        const match = verdict.match(/(\d+)%/);
+        confidence  = match ? parseInt(match[1]) / 100 : (isFake ? 0.82 : 0.78);
+      } else {
+        // Fallback: use only local detection
+        confidence = localAlerts.length >= 2 ? 0.75 : 0.65;
+      }
+    } catch (e) {
+      // Offline fallback
+      confidence = isFake ? 0.72 : 0.68;
+    }
+
+    // Show results
+    showResult(isFake, confidence, localAlerts);
+
+    // Reset button
+    document.getElementById("btn-label").textContent = "तपासा — Detect Fake News";
+    btn.disabled = false;
+  }
+
+  function showResult(isFake, confidence, alerts) {
+    const card    = document.getElementById("result-card");
+    const verdict = document.getElementById("verdict");
+    const alertsL = document.getElementById("alerts-list");
+    const confPct = document.getElementById("conf-pct");
+    const confBar = document.getElementById("conf-bar");
+
+    card.style.display = "block";
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    // Verdict
+    if (isFake) {
+      verdict.className = "verdict fake";
+      verdict.innerHTML = `🚨 <span>ही बातमी बनावट आहे! सावध राहा.</span>`;
+    } else {
+      verdict.className = "verdict real";
+      verdict.innerHTML = `✅ <span>ही बातमी खरी वाटते.</span>`;
+    }
+
+    // Alerts list
+    alertsL.innerHTML = "";
+    if (alerts.length > 0) {
+      alerts.forEach(a => {
+        const div = document.createElement("div");
+        div.className = "alert-item";
+        div.textContent = a;
+        alertsL.appendChild(div);
+      });
+    } else {
+      alertsL.innerHTML = `<div class="no-alert">✔️ कोणत्याही अनैसर्गिक गोष्टी आढळल्या नाहीत.</div>`;
+    }
+
+    // Confidence bar
+    const pct = Math.round(confidence * 100);
+    confPct.textContent = `${pct}%`;
+    setTimeout(() => { confBar.style.width = pct + "%"; }, 100);
+  }
+</script>
+
+</body>
+</html>
